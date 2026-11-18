@@ -25,9 +25,10 @@ var ErrCustomerNotFound = errors.New("invalid customer ID")
 
 // database simulates Customer repository implemented on top of an SQL database
 type database struct {
-	tracer    trace.Tracer
-	logger    log.Factory
-	customers map[int]*Customer
+	tracer trace.Tracer
+	logger log.Factory
+	// keyed by the zero-padded customer ID used by the new customer table
+	customers map[string]*Customer
 	lock      *tracing.Mutex
 }
 
@@ -39,23 +40,23 @@ func newDatabase(tracer trace.Tracer, logger log.Factory) *database {
 			SessionBaggageKey: "request",
 			LogFactory:        logger,
 		},
-		customers: map[int]*Customer{
-			123: {
+		customers: map[string]*Customer{
+			"123": {
 				ID:       "123",
 				Name:     "Rachel's_Floral_Designs",
 				Location: "115,277",
 			},
-			567: {
+			"567": {
 				ID:       "567",
 				Name:     "Amazing_Coffee_Roasters",
 				Location: "211,653",
 			},
-			392: {
+			"392": {
 				ID:       "392",
 				Name:     "Trom_Chocolatier",
 				Location: "577,322",
 			},
-			731: {
+			"731": {
 				ID:       "731",
 				Name:     "Japanese_Desserts",
 				Location: "728,326",
@@ -87,9 +88,14 @@ func (d *database) Get(ctx context.Context, customerID int) (*Customer, error) {
 	// simulate RPC delay
 	delay.Sleep(config.MySQLGetDelay, config.MySQLGetDelayStdDev)
 
-	if customer, ok := d.customers[customerID]; ok {
+	if customer, ok := d.customers[customerKey(customerID)]; ok {
 		return customer, nil
 	}
 
 	return nil, ErrCustomerNotFound
+}
+
+// customerKey formats a customer ID the way the customer table stores it.
+func customerKey(customerID int) string {
+	return fmt.Sprintf("%04d", customerID)
 }
