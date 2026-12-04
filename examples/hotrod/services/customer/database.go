@@ -95,7 +95,7 @@ func (d *database) Get(ctx context.Context, customerID int) (*Customer, error) {
 	return nil, ErrCustomerNotFound
 }
 
-// customerKey formats a customer ID the way the customer table stores it.
+// customerKey formats a customer ID the way the customer table originally stored it.
 func customerKey(customerID int) string {
-	return fmt.Sprintf("%04d", customerID)
+	return strconv.Itoa(customerID)
 }
