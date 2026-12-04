@@ -41,22 +41,22 @@ func newDatabase(tracer trace.Tracer, logger log.Factory) *database {
 			LogFactory:        logger,
 		},
 		customers: map[string]*Customer{
-			"123": {
+			"0123": {
 				ID:       "123",
 				Name:     "Rachel's_Floral_Designs",
 				Location: "115,277",
 			},
-			"567": {
+			"0567": {
 				ID:       "567",
 				Name:     "Amazing_Coffee_Roasters",
 				Location: "211,653",
 			},
-			"392": {
+			"0392": {
 				ID:       "392",
 				Name:     "Trom_Chocolatier",
 				Location: "577,322",
 			},
-			"731": {
+			"0731": {
 				ID:       "731",
 				Name:     "Japanese_Desserts",
 				Location: "728,326",
